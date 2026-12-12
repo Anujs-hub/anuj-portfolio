@@ -4,12 +4,6 @@ I’m a third-year B.Tech student in Electronics and Communication Engineering a
 
 **Live site:** [anuj007.vercel.app](https://anuj007.vercel.app)
 
-<p align="center">
-  <a href="https://anuj007.vercel.app">
-    <img src="public/og-image.png" alt="Anuj Singh portfolio preview" width="100%">
-  </a>
-</p>
-
 ## What’s here
 
 - A cinematic introduction and scroll-driven hero, with a 3D visual that moves from an electronics chip toward code and a network.
