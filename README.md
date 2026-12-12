@@ -17,9 +17,11 @@ src/data/                 Verified content: profile, projects, skills, journey, 
 src/sections/             Hero, About, Skills, Projects, Process, Journey, Certificates, Resume, Contact, Footer
 src/components/           Start page, Nav, Reveal, project concept visuals, and lazy 3D scenes
 src/lib/                  Smooth scroll (Lenis+GSAP), hooks, contact client
-public/images/            Portrait cut-out (transparent WebP)
+public/images/            Portrait cut-out and résumé preview
+public/certificates/      Certificate previews and original files
+public/docs/              Public résumé PDF
 public/projects/          Real project screenshots
-scripts/prep_assets.py    Copies source documents into the ignored local-only `.private-local/` folder
+scripts/prep_assets.py    Keeps uploaded source documents in ignored local-only `.private-local/`
 ```
 
 To change content, edit the files in `src/data/`. Nothing is hard-coded in components.
@@ -67,10 +69,10 @@ Create a form at formspree.io, then set `VITE_FORMSPREE_ID=<id>` at build time. 
 
 ## Content notes
 - **Screenshots:** PolicyPulse images come from a local run of the repo; Resume Analyzer images come from that repo's own `images/` folder. The Expense Tracker's screenshot slot and case study use an abstract illustration, clearly labelled "not a screenshot". The small CSS 3D project visuals are concepts, not screenshots of the applications.
-- **Certificates** are listed by title, issuer, and type. Scans, verification identifiers, and QR codes are not published.
-- **Résumé** details are summarized on the page. A full copy can be requested by email; the source document and preview are kept out of the public build.
+- **Certificates** are shown using their original scans, with verification links where printed on the document.
+- **Résumé** is available to view and download from the résumé section.
 - **TypeScript** is listed as a skill because this portfolio is written in it; it is not on the résumé.
-- The résumé phone number is intentionally **not** shown on the website.
+- The Contact section does not display a phone number.
 
 ## Final validation
 - [x] `npm run build` passes; the Vite page loads. The browser reports a Three.js `Clock` deprecation warning, but no app runtime errors were observed.

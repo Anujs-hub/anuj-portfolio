@@ -4,6 +4,7 @@ export const profile = {
   email: 'anujs784001@gmail.com',
   location: 'Jabalpur, MP, India',
   college: 'PDPM IIITDM Jabalpur',
+  resumeUrl: '/docs/Anuj_Singh_Resume.pdf',
   links: {
     linkedin: 'https://linkedin.com/in/anujsingh007009',
     github: 'https://github.com/Anujs-hub',

@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Section, SectionHead } from '../components/Section'
 import { TiltCard } from '../components/TiltCard'
 import { certificates, type CertKind, type Certificate } from '../data/certificates'
-import { ArrowIcon, CloseIcon } from '../components/Icons'
+import { ArrowIcon, CloseIcon, DownloadIcon, ExpandIcon } from '../components/Icons'
 import { lockScroll, unlockScroll } from '../lib/scroll'
 import { useReducedMotion } from '../lib/hooks'
 import { MOTION_DURATION, MOTION_EASE } from '../lib/motion'
@@ -11,26 +11,13 @@ import { MOTION_DURATION, MOTION_EASE } from '../lib/motion'
 const filters: ('All' | CertKind)[] = ['All', 'Course', 'Exam', 'Recognition', 'Participation']
 const filterLabel: Record<string, string> = { All: 'All', Course: 'Courses', Exam: 'NPTEL exams', Recognition: 'Recognition', Participation: 'Participation' }
 
-function CredentialArt({ certificate, className = '' }: { certificate: Certificate; className?: string }) {
-  const mark = certificate.issuer.split(/\s+/).map((part) => part[0]).join('').slice(0, 3)
-  return (
-    <div aria-hidden="true" className={`flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-ink ${className}`}>
-      <div className="flex aspect-[0.78] h-[82%] flex-col items-center justify-center border border-line bg-ink-2 p-5 text-center">
-        <span className="font-display text-4xl font-bold">{mark}</span>
-        <span className="mx-auto mt-4 h-px w-2/3 bg-line" />
-        <span className="mono-label mt-4 text-mute">Private document</span>
-        <span className="mt-2 text-sm text-paper">{certificate.type}</span>
-      </div>
-    </div>
-  )
-}
-
 function Lightbox({ list, index, onIndex, onClose }: { list: Certificate[]; index: number; onIndex: (i: number) => void; onClose: () => void }) {
   const reduced = useReducedMotion()
   const c = list[index]
+  const [zoom, setZoom] = useState(false)
   const closeRef = useRef<HTMLButtonElement>(null)
   const root = useRef<HTMLDivElement>(null)
-  const go = useCallback((d: number) => onIndex((index + d + list.length) % list.length), [index, list.length, onIndex])
+  const go = useCallback((d: number) => { setZoom(false); onIndex((index + d + list.length) % list.length) }, [index, list.length, onIndex])
 
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null
@@ -53,6 +40,7 @@ function Lightbox({ list, index, onIndex, onClose }: { list: Certificate[]; inde
     return () => window.removeEventListener('keydown', onKey)
   }, [go, onClose])
 
+  const ext = c.original.split('.').pop()
   return (
     <motion.div ref={root} role="dialog" aria-modal="true" aria-label={`${c.title} certificate`} data-lenis-prevent
       initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : MOTION_DURATION.hover, ease: MOTION_EASE }}
@@ -67,11 +55,13 @@ function Lightbox({ list, index, onIndex, onClose }: { list: Certificate[]; inde
       </div>
 
       <div className="grid min-h-0 flex-1 gap-6 overflow-y-auto overscroll-contain p-5 md:p-8 lg:grid-cols-[1fr_340px]">
-        <div className="flex min-h-[40vh] items-center justify-center">
-          <CredentialArt certificate={c} className="max-w-3xl rounded-lg border border-line" />
+        <div className={`flex min-h-[40vh] justify-center ${zoom ? 'items-start overflow-auto' : 'items-center'}`}>
+          <button onClick={() => setZoom((z) => !z)} aria-label={zoom ? 'Zoom out' : 'Zoom in'} className="group relative" style={{ cursor: zoom ? 'zoom-out' : 'zoom-in' }}>
+            <img key={c.id} src={c.preview} alt={`${c.title}, ${c.type}, issued by ${c.issuer}`} className={`rounded-lg border border-line bg-document object-contain shadow-document transition-all duration-300 ease-studio ${zoom ? 'max-w-none w-[min(1600px,200vw)]' : 'max-h-[70vh] w-auto max-w-full'}`} />
+            <span className="absolute right-3 top-3 rounded-full bg-ink/80 p-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"><ExpandIcon /></span>
+          </button>
         </div>
         <aside className="space-y-5">
-          <p className="text-sm text-mute">The original scan is kept private and is not published here.</p>
           <p className="mono-label text-mute">{c.type}</p>
           <h3 className="font-display text-3xl font-bold leading-tight">{c.title}</h3>
           <dl className="space-y-3 text-sm">
@@ -80,6 +70,11 @@ function Lightbox({ list, index, onIndex, onClose }: { list: Certificate[]; inde
             <div><dt className="mono-label">Subject</dt><dd>{c.skill}</dd></div>
             {c.detail && <div><dt className="mono-label">Details</dt><dd className="text-paper/75">{c.detail}</dd></div>}
           </dl>
+          <div className="flex flex-wrap gap-2 pt-2">
+            <a href={c.original} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-button-text">{c.isPdf ? 'Open PDF' : 'Open original'} <ArrowIcon /></a>
+            <a href={c.original} download={`${c.id}.${ext}`} className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm hover:border-accent hover:text-accent">Download <DownloadIcon /></a>
+            {c.verifyUrl && <a href={c.verifyUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm hover:border-accent hover:text-accent">{c.verifyLabel} <ArrowIcon /></a>}
+          </div>
         </aside>
       </div>
     </motion.div>
@@ -95,7 +90,7 @@ export function Certificates() {
 
   return (
     <Section id="certificates" label="Certificates">
-      <SectionHead no="07" label="Professional Credentials" title="Certificates" kicker="Each credential is labelled as a completion, exam result, recognition or participation. Document scans and verification identifiers are kept private." />
+      <SectionHead no="07" label="Professional Credentials" title="Certificates" kicker="Original documents, shown exactly as issued. Each is labelled with what it really is, a completion, an exam result or simply participation. Verification links appear only where the document itself provides one." />
 
       <div role="group" aria-label="Filter certificates" className="mb-10 flex flex-wrap gap-2">
         {filters.map((f) => (
@@ -112,7 +107,10 @@ export function Certificates() {
             <motion.li key={c.id} layout={!reduced} initial={reduced ? false : { opacity: 0, y: 30, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }} transition={{ duration: reduced ? 0 : MOTION_DURATION.reveal, delay: reduced ? 0 : Math.min(i, 6) * 0.04, ease: MOTION_EASE }}>
               <TiltCard max={4} className="overflow-hidden rounded-2xl border border-line bg-ink-2 transition-colors hover:border-accent/60">
                 <button onClick={() => setOpen(i)} className="block w-full text-left" aria-label={`View certificate: ${c.title}, ${c.issuer}`}>
-                  <CredentialArt certificate={c} />
+                  <div className="relative aspect-[4/3] overflow-hidden bg-document">
+                    <motion.img src={c.thumb} alt="" loading="lazy" decoding="async" initial={reduced ? false : { clipPath: 'inset(0 0 100% 0)' }} whileInView={reduced ? undefined : { clipPath: 'inset(0 0 0% 0)' }} viewport={{ once: true }} transition={{ duration: reduced ? 0 : MOTION_DURATION.reveal, ease: MOTION_EASE }} className="h-full w-full object-contain" />
+                    <span className="absolute left-3 top-3 rounded-full bg-ink/85 px-3 py-1 font-mono text-xs uppercase tracking-[0.12em] text-paper">{c.type}</span>
+                  </div>
                   <div className="p-5">
                     <h3 className="font-display text-xl font-bold leading-tight">{c.title}</h3>
                     <p className="mt-1 text-sm text-paper/70">{c.issuer}</p>

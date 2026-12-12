@@ -1,7 +1,13 @@
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { Section, SectionHead } from '../components/Section'
-import { ArrowIcon } from '../components/Icons'
+import { ArrowIcon, DownloadIcon } from '../components/Icons'
+import { CloseIcon } from '../components/Icons'
 import { TiltCard } from '../components/TiltCard'
 import { profile } from '../data/profile'
+import { lockScroll, unlockScroll } from '../lib/scroll'
+import { useReducedMotion } from '../lib/hooks'
+import { MOTION_DURATION, MOTION_EASE } from '../lib/motion'
 
 const facts = [
   ['Education', 'B.Tech, Electronics & Communication Engineering. PDPM IIITDM Jabalpur. CPI 8.2 / 10. Expected May 2028.'],
@@ -11,18 +17,51 @@ const facts = [
 ]
 
 export function Resume() {
+  const [available, setAvailable] = useState(true)
+  const [previewOpen, setPreviewOpen] = useState(false)
+  const previewTrigger = useRef<HTMLButtonElement>(null)
+  const closeButton = useRef<HTMLButtonElement>(null)
+  const previewDialog = useRef<HTMLDivElement>(null)
+  const reduced = useReducedMotion()
+
+  useEffect(() => {
+    let alive = true
+    fetch(profile.resumeUrl, { method: 'HEAD' }).then((r) => { if (alive) setAvailable(r.ok && (r.headers.get('content-type') ?? '').includes('pdf')) }).catch(() => alive && setAvailable(false))
+    return () => { alive = false }
+  }, [])
+
+  useEffect(() => {
+    if (!previewOpen) return
+    const trigger = previewTrigger.current
+    lockScroll()
+    closeButton.current?.focus()
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setPreviewOpen(false)
+      if (event.key === 'Tab') {
+        const focusable = Array.from(previewDialog.current?.querySelectorAll<HTMLElement>('a,button') ?? [])
+        const first = focusable[0], last = focusable[focusable.length - 1]
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus() }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus() }
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      unlockScroll()
+      trigger?.focus()
+    }
+  }, [previewOpen])
+
   return (
     <Section id="resume" label="Resume">
       <SectionHead no="08" label="Professional Profile" title="Résumé" />
       <div className="grid items-center gap-14 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
-          <TiltCard className="mx-auto flex aspect-[0.82] w-full max-w-[420px] flex-col justify-between overflow-hidden rounded-[20px] border border-line bg-ink-2 p-8" max={4}>
-            <div>
-              <p className="mono-label text-mute">Résumé</p>
-              <h3 className="mt-6 font-display text-4xl font-bold">{profile.name}</h3>
-              <p className="mt-3 text-paper/75">Electronics &amp; Communication Engineering</p>
-            </div>
-            <p className="border-t border-line pt-5 text-sm leading-relaxed text-mute">Full document shared on request to keep personal identifiers out of public files.</p>
+          <TiltCard className="mx-auto w-full max-w-[420px] overflow-hidden rounded-[20px] border border-line bg-document shadow-document" max={4}>
+            <button ref={previewTrigger} type="button" onClick={() => setPreviewOpen(true)} aria-haspopup="dialog" aria-label="Open résumé preview" className="block w-full">
+              <img src="/images/resume-preview.webp" alt="Preview of Anuj Singh's résumé (page 1)" loading="lazy" decoding="async" className="block w-full" />
+              <span className="sr-only">Open larger preview</span>
+            </button>
           </TiltCard>
         </div>
 
@@ -30,11 +69,48 @@ export function Resume() {
           <dl className="space-y-6">
             {facts.map(([k, v]) => (<div key={k} className="border-b border-line pb-6"><dt className="mono-label mb-2 text-mute">{k}</dt><dd className="text-paper/80">{v}</dd></div>))}
           </dl>
-          <div className="mt-10">
-            <a href={`mailto:${profile.email}?subject=Resume%20request`} className="inline-flex items-center gap-3 rounded-full bg-accent px-7 py-3.5 font-semibold text-button-text">Request résumé <ArrowIcon /></a>
-          </div>
+          {available ? (
+            <div className="mt-10 flex flex-wrap gap-4">
+              <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-3 rounded-full bg-accent px-7 py-3.5 font-semibold text-button-text">View résumé <ArrowIcon /><span className="sr-only"> (opens PDF in new tab)</span></a>
+              <a href={profile.resumeUrl} download="Anuj_Singh_Resume.pdf" className="inline-flex items-center gap-3 rounded-full border border-line px-7 py-3.5 font-medium hover:border-accent hover:text-accent">Download PDF <DownloadIcon /></a>
+            </div>
+          ) : (
+            <p role="alert" className="mt-10 rounded-2xl border border-accent/50 bg-accent/10 p-5 text-sm">
+              The résumé PDF is temporarily unavailable. Please email me at <a className="text-accent underline" href={`mailto:${profile.email}?subject=Resume request`}>{profile.email}</a> and I will send it over.
+            </p>
+          )}
         </div>
       </div>
+      <AnimatePresence>
+        {previewOpen && (
+          <motion.div
+            ref={previewDialog}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Résumé preview"
+            onMouseDown={(event) => { if (event.target === event.currentTarget) setPreviewOpen(false) }}
+            initial={reduced ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduced ? 0 : MOTION_DURATION.hover, ease: MOTION_EASE }}
+            className="fixed inset-0 z-[180] flex flex-col bg-ink/95 p-4 sm:p-8"
+          >
+            <div className="mb-4 flex items-center justify-between gap-4 border-b border-line pb-4">
+              <h2 className="font-display text-xl font-bold">Résumé preview</h2>
+              <button ref={closeButton} type="button" onClick={() => setPreviewOpen(false)} className="flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm hover:border-accent hover:text-accent">
+                <CloseIcon /> Close
+              </button>
+            </div>
+            <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto">
+              <img src="/images/resume-preview.webp" alt="Anuj Singh's résumé, page 1" className="max-h-full max-w-full object-contain" />
+            </div>
+            <div className="mt-4 flex justify-center gap-3">
+              <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-semibold text-button-text">View PDF <ArrowIcon /></a>
+              <a href={profile.resumeUrl} download="Anuj_Singh_Resume.pdf" className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-2.5 hover:border-accent hover:text-accent">Download <DownloadIcon /></a>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </Section>
   )
 }
