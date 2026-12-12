@@ -4,7 +4,7 @@ I’m a third-year B.Tech student in Electronics and Communication Engineering a
 
 **Live site:** [anuj007.vercel.app](https://anuj007.vercel.app)
 
-[![Current portfolio preview](docs/portfolio-preview.png)](https://anuj007.vercel.app)
+![Current portfolio preview](docs/portfolio-preview.png)
 
 ## What’s here
 
