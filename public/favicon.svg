@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    :root {
+      --icon-background: #14181F;
+      --icon-accent: #8FA6FF;
+      --icon-text: #E9ECE6;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --icon-background: #EEF0EC;
+        --icon-accent: #2440C8;
+        --icon-text: #14181F;
+      }
+    }
+  </style>
+  <rect width="64" height="64" rx="14" fill="var(--icon-background)"/>
+  <path d="M14 46 28 16h8l14 30h-8l-3-7H25l-3 7Zm13-14h10l-5-12Z" fill="var(--icon-accent)"/>
+  <rect x="12" y="50" width="40" height="2.5" rx="1" fill="var(--icon-text)" opacity=".5"/>
+</svg>
