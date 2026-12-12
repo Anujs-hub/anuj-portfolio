@@ -4,7 +4,11 @@ I’m a third-year B.Tech student in Electronics and Communication Engineering a
 
 **Live site:** [anuj007.vercel.app](https://anuj007.vercel.app)
 
-![Current portfolio preview](docs/portfolio-preview.png)
+## Portfolio Preview
+
+![Anuj Singh - Final Portfolio Preview](docs/portfolio-preview.png)
+
+*Explore the [live portfolio](https://anuj007.vercel.app).*
 
 ## What’s here
 
