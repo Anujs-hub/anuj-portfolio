@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
 import type { Project } from '../data/projects'
 import { IllustrativeVisual } from './IllustrativeVisual'
 import { AssetImage } from './AssetImage'
 import { ArrowIcon, CloseIcon } from './Icons'
 import { lockScroll, unlockScroll } from '../lib/scroll'
+import { backFromOverlay } from '../lib/overlayHistory'
 import { useReducedMotion } from '../lib/hooks'
 import { MOTION_DURATION, MOTION_EASE } from '../lib/motion'
 
@@ -13,13 +15,20 @@ export function ProjectModal({ project, onClose }: { project: Project; onClose: 
   const root = useRef<HTMLDivElement>(null)
   const [k, setK] = useState(0)
   const reduced = useReducedMotion()
+  const historyEntry = useRef(false)
+
+  const dismiss = useCallback(() => {
+    if (historyEntry.current && backFromOverlay('project-case-study')) return
+    onClose()
+  }, [onClose])
 
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null
+    historyEntry.current = true
     lockScroll()
     closeRef.current?.focus()
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') dismiss()
       if (e.key === 'Tab') {
         const f = Array.from(root.current?.querySelectorAll<HTMLElement>('a,button') ?? [])
         if (!f.length) return
@@ -28,13 +37,19 @@ export function ProjectModal({ project, onClose }: { project: Project; onClose: 
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
       }
     }
+    const onPopState = () => {
+      if (!historyEntry.current) return
+      historyEntry.current = false
+      onClose()
+    }
     window.addEventListener('keydown', onKey)
-    return () => { window.removeEventListener('keydown', onKey); unlockScroll(); prev?.focus() }
-  }, [onClose])
+    window.addEventListener('popstate', onPopState)
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('popstate', onPopState); unlockScroll(); prev?.focus() }
+  }, [dismiss, onClose])
 
   const img = project.images[k]
   return (
-    <motion.div
+    createPortal(<motion.div
       ref={root} role="dialog" aria-modal="true" aria-label={`${project.title} case study`} data-lenis-prevent
       initial={reduced ? false : { clipPath: 'inset(100% 0 0 0)' }} animate={reduced ? { opacity: 1 } : { clipPath: 'inset(0% 0 0 0)' }} exit={reduced ? { opacity: 0 } : { clipPath: 'inset(100% 0 0 0)' }}
       transition={{ duration: reduced ? 0 : MOTION_DURATION.reveal, ease: MOTION_EASE }}
@@ -42,9 +57,9 @@ export function ProjectModal({ project, onClose }: { project: Project; onClose: 
     >
       <div className="grid-bg pointer-events-none fixed inset-0 opacity-30" aria-hidden />
       <div className="site-container site-container--narrow pb-24 pt-6">
-        <div className="sticky top-0 z-10 -mx-6 flex items-center justify-between border-b border-line bg-ink/85 px-6 py-4 backdrop-blur md:-mx-10 md:px-10">
+        <div className="overlay-toolbar -mx-6 flex items-center justify-between border-b border-line bg-ink/95 px-4 backdrop-blur md:-mx-10 md:px-10">
           <span className="mono-label"><span className="text-mute">{project.index}</span> / Case study</span>
-          <button ref={closeRef} onClick={onClose} className="flex items-center gap-2 rounded-full border border-line px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] hover:border-accent hover:text-accent"><CloseIcon /> Close</button>
+          <button ref={closeRef} onClick={dismiss} className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line px-4 font-mono text-xs uppercase tracking-[0.14em] hover:border-accent hover:text-accent"><CloseIcon /> Close</button>
         </div>
 
         <header className="py-14">
@@ -84,6 +99,6 @@ export function ProjectModal({ project, onClose }: { project: Project; onClose: 
           <ul className="flex flex-wrap gap-2">{project.stack.map((s) => <li key={s} className="rounded-full border border-line px-4 py-1.5 font-mono text-xs">{s}</li>)}</ul></section>
         {project.note && <p className="mono-label mt-12 max-w-3xl normal-case leading-relaxed tracking-normal">{project.note}</p>}
       </div>
-    </motion.div>
+    </motion.div>, document.body)
   )
 }

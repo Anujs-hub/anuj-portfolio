@@ -1,5 +1,5 @@
 import { AnimatePresence } from 'framer-motion'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { projects, type Project } from '../data/projects'
 import { SectionHead } from '../components/Section'
@@ -8,6 +8,7 @@ import { ProjectVisual } from '../components/ProjectVisual'
 import { ProjectModal } from '../components/ProjectModal'
 import { ArrowIcon } from '../components/Icons'
 import { useReducedMotion } from '../lib/hooks'
+import { pushOverlayHistory } from '../lib/overlayHistory'
 
 function Info({ p, onOpen }: { p: Project; onOpen: () => void }) {
   return (
@@ -33,6 +34,11 @@ export function Projects() {
   const viewport = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
+  const openProject = useCallback((project: Project) => {
+    pushOverlayHistory('project-case-study')
+    setOpen(project)
+  }, [])
+  const closeProject = useCallback(() => setOpen(null), [])
 
   useEffect(() => {
     if (reduced) return
@@ -77,7 +83,7 @@ export function Projects() {
                 <BrowserMockup project={p} />
               </div>
               <div className={`min-w-0 ${i % 2 ? 'lg:order-1' : ''}`}>
-                <Info p={p} onOpen={() => setOpen(p)} />
+                <Info p={p} onOpen={() => openProject(p)} />
               </div>
             </article>
           </div>
@@ -85,7 +91,7 @@ export function Projects() {
         </div>
       </div>
 
-      <AnimatePresence>{open && <ProjectModal project={open} onClose={() => setOpen(null)} />}</AnimatePresence>
+      <AnimatePresence>{open && <ProjectModal project={open} onClose={closeProject} />}</AnimatePresence>
     </section>
   )
 }

@@ -459,6 +459,14 @@ button { cursor: pointer; font: inherit; }
   .engineering-visual__float-b,
   .engineering-visual__pulse { animation: none; }
 }
+.overlay-toolbar {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  min-height: calc(3.5rem + env(safe-area-inset-top));
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+  padding-bottom: 0.75rem;
+}
 .noscript-content {
   min-height: 100vh;
   padding: 4rem 1.5rem;

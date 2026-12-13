@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Section, SectionHead } from '../components/Section'
 import { TiltCard } from '../components/TiltCard'
@@ -6,6 +7,7 @@ import { AssetImage } from '../components/AssetImage'
 import { certificates, type CertKind, type Certificate } from '../data/certificates'
 import { ArrowIcon, CloseIcon, DownloadIcon, ExpandIcon } from '../components/Icons'
 import { lockScroll, unlockScroll } from '../lib/scroll'
+import { backFromOverlay, pushOverlayHistory } from '../lib/overlayHistory'
 import { useReducedMotion } from '../lib/hooks'
 import { MOTION_DURATION, MOTION_EASE } from '../lib/motion'
 
@@ -18,16 +20,28 @@ function Lightbox({ list, index, onIndex, onClose }: { list: Certificate[]; inde
   const [zoom, setZoom] = useState(false)
   const closeRef = useRef<HTMLButtonElement>(null)
   const root = useRef<HTMLDivElement>(null)
+  const historyEntry = useRef(false)
   const go = useCallback((d: number) => { setZoom(false); onIndex((index + d + list.length) % list.length) }, [index, list.length, onIndex])
+  const dismiss = useCallback(() => {
+    if (historyEntry.current && backFromOverlay('certificate-lightbox')) return
+    onClose()
+  }, [onClose])
 
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null
+    historyEntry.current = true
     lockScroll(); closeRef.current?.focus()
-    return () => { unlockScroll(); prev?.focus() }
-  }, [])
+    const onPopState = () => {
+      if (!historyEntry.current) return
+      historyEntry.current = false
+      onClose()
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => { window.removeEventListener('popstate', onPopState); unlockScroll(); prev?.focus() }
+  }, [onClose])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') dismiss()
       if (e.key === 'ArrowRight') go(1)
       if (e.key === 'ArrowLeft') go(-1)
       if (e.key === 'Tab') {
@@ -39,19 +53,19 @@ function Lightbox({ list, index, onIndex, onClose }: { list: Certificate[]; inde
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [go, onClose])
+  }, [dismiss, go])
 
   const ext = c.original.split('.').pop()
   return (
-    <motion.div ref={root} role="dialog" aria-modal="true" aria-label={`${c.title} certificate`} data-lenis-prevent
+    createPortal(<motion.div ref={root} role="dialog" aria-modal="true" aria-label={`${c.title} certificate`} data-lenis-prevent
       initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : MOTION_DURATION.hover, ease: MOTION_EASE }}
       className="fixed inset-0 z-[170] flex flex-col bg-ink/95 backdrop-blur-md">
-      <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-3 md:px-8">
+      <div className="overlay-toolbar flex shrink-0 items-center justify-between gap-2 border-b border-line px-4 md:px-8">
         <p className="mono-label truncate"><span className="text-mute">{String(index + 1).padStart(2, '0')}</span> / {String(list.length).padStart(2, '0')}</p>
         <div className="flex items-center gap-2">
-          <button onClick={() => go(-1)} className="rounded-full border border-line px-3 py-1.5 font-mono text-xs hover:border-accent" aria-label="Previous certificate">←</button>
-          <button onClick={() => go(1)} className="rounded-full border border-line px-3 py-1.5 font-mono text-xs hover:border-accent" aria-label="Next certificate">→</button>
-          <button ref={closeRef} onClick={onClose} className="flex items-center gap-2 rounded-full border border-line px-4 py-1.5 font-mono text-xs uppercase tracking-[0.14em] hover:border-accent hover:text-accent"><CloseIcon /> Close</button>
+          <button onClick={() => go(-1)} className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-line font-mono text-xs hover:border-accent" aria-label="Previous certificate">←</button>
+          <button onClick={() => go(1)} className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-line font-mono text-xs hover:border-accent" aria-label="Next certificate">→</button>
+          <button ref={closeRef} onClick={dismiss} className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line px-3 font-mono text-xs uppercase tracking-[0.1em] hover:border-accent hover:text-accent sm:px-4 sm:tracking-[0.14em]"><CloseIcon /> Close</button>
         </div>
       </div>
 
@@ -78,7 +92,7 @@ function Lightbox({ list, index, onIndex, onClose }: { list: Certificate[]; inde
           </div>
         </aside>
       </div>
-    </motion.div>
+    </motion.div>, document.body)
   )
 }
 
@@ -107,7 +121,7 @@ export function Certificates() {
           {list.map((c, i) => (
             <motion.li key={c.id} layout={!reduced} initial={reduced ? false : { opacity: 0, y: 30, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }} transition={{ duration: reduced ? 0 : MOTION_DURATION.reveal, delay: reduced ? 0 : Math.min(i, 6) * 0.04, ease: MOTION_EASE }} className="min-w-0">
               <TiltCard max={4} className="overflow-hidden rounded-2xl border border-line bg-ink-2 transition-colors hover:border-accent/60">
-                <button onClick={() => setOpen(i)} className="block w-full text-left" aria-label={`View certificate: ${c.title}, ${c.issuer}`}>
+                <button onClick={() => { pushOverlayHistory('certificate-lightbox'); setOpen(i) }} className="block w-full text-left" aria-label={`View certificate: ${c.title}, ${c.issuer}`}>
                   <div className="relative aspect-[4/3] overflow-hidden bg-document">
                     <motion.div initial={reduced ? false : { clipPath: 'inset(0 0 100% 0)' }} whileInView={reduced ? undefined : { clipPath: 'inset(0 0 0% 0)' }} viewport={{ once: true }} transition={{ duration: reduced ? 0 : MOTION_DURATION.reveal, ease: MOTION_EASE }} className="h-full w-full">
                       <AssetImage src={c.thumb} alt="" fallbackLabel="Certificate image unavailable" loading="lazy" decoding="async" className="h-full w-full object-contain" />
@@ -129,7 +143,7 @@ export function Certificates() {
         </AnimatePresence>
       </motion.ul>
 
-      <AnimatePresence>{open !== null && <Lightbox list={list} index={open} onIndex={setOpen} onClose={close} />}</AnimatePresence>
+      <AnimatePresence>{open !== null && <Lightbox key="certificate-lightbox" list={list} index={open} onIndex={setOpen} onClose={close} />}</AnimatePresence>
     </Section>
   )
 }
