@@ -4,6 +4,7 @@ import { Section, SectionHead } from '../components/Section'
 import { ArrowIcon, DownloadIcon } from '../components/Icons'
 import { CloseIcon } from '../components/Icons'
 import { TiltCard } from '../components/TiltCard'
+import { AssetImage } from '../components/AssetImage'
 import { profile } from '../data/profile'
 import { lockScroll, unlockScroll } from '../lib/scroll'
 import { useReducedMotion } from '../lib/hooks'
@@ -59,7 +60,7 @@ export function Resume() {
         <div>
           <TiltCard className="mx-auto w-full max-w-[420px] overflow-hidden rounded-[20px] border border-line bg-document shadow-document" max={4}>
             <button ref={previewTrigger} type="button" onClick={() => setPreviewOpen(true)} aria-haspopup="dialog" aria-label="Open résumé preview" className="block w-full">
-              <img src="/images/resume-preview.webp" alt="Preview of Anuj Singh's résumé (page 1)" loading="lazy" decoding="async" className="block w-full" />
+              <AssetImage src="/images/resume-preview.webp" alt="Preview of Anuj Singh's résumé (page 1)" fallbackLabel="Résumé preview unavailable" width={1100} height={1556} loading="lazy" decoding="async" className="block w-full" />
               <span className="sr-only">Open larger preview</span>
             </button>
           </TiltCard>
@@ -102,7 +103,7 @@ export function Resume() {
               </button>
             </div>
             <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto">
-              <img src="/images/resume-preview.webp" alt="Anuj Singh's résumé, page 1" className="max-h-full max-w-full object-contain" />
+              <AssetImage src="/images/resume-preview.webp" alt="Anuj Singh's résumé, page 1" fallbackLabel="Résumé preview unavailable" width={1100} height={1556} decoding="async" className="max-h-full max-w-full object-contain" />
             </div>
             <div className="mt-4 flex justify-center gap-3">
               <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-semibold text-button-text">View PDF <ArrowIcon /></a>

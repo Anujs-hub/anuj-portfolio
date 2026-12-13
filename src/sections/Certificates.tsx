@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Section, SectionHead } from '../components/Section'
 import { TiltCard } from '../components/TiltCard'
+import { AssetImage } from '../components/AssetImage'
 import { certificates, type CertKind, type Certificate } from '../data/certificates'
 import { ArrowIcon, CloseIcon, DownloadIcon, ExpandIcon } from '../components/Icons'
 import { lockScroll, unlockScroll } from '../lib/scroll'
@@ -57,7 +58,7 @@ function Lightbox({ list, index, onIndex, onClose }: { list: Certificate[]; inde
       <div className="grid min-h-0 flex-1 gap-6 overflow-y-auto overscroll-contain p-5 md:p-8 lg:grid-cols-[1fr_340px]">
         <div className={`flex min-h-[40vh] justify-center ${zoom ? 'items-start overflow-auto' : 'items-center'}`}>
           <button onClick={() => setZoom((z) => !z)} aria-label={zoom ? 'Zoom out' : 'Zoom in'} className="group relative" style={{ cursor: zoom ? 'zoom-out' : 'zoom-in' }}>
-            <img key={c.id} src={c.preview} alt={`${c.title}, ${c.type}, issued by ${c.issuer}`} className={`rounded-lg border border-line bg-document object-contain shadow-document transition-all duration-300 ease-studio ${zoom ? 'max-w-none w-[min(1600px,200vw)]' : 'max-h-[70vh] w-auto max-w-full'}`} />
+            <AssetImage key={c.id} src={c.preview} alt={`${c.title}, ${c.type}, issued by ${c.issuer}`} fallbackLabel="Certificate preview unavailable" decoding="async" className={`rounded-lg border border-line bg-document object-contain shadow-document transition-all duration-300 ease-studio ${zoom ? 'max-w-none w-[min(1600px,200vw)]' : 'max-h-[70vh] w-auto max-w-full'}`} />
             <span className="absolute right-3 top-3 rounded-full bg-ink/80 p-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"><ExpandIcon /></span>
           </button>
         </div>
@@ -101,14 +102,16 @@ export function Certificates() {
         ))}
       </div>
 
-      <motion.ul layout={!reduced} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <motion.ul layout={!reduced} className="grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         <AnimatePresence mode="popLayout">
           {list.map((c, i) => (
-            <motion.li key={c.id} layout={!reduced} initial={reduced ? false : { opacity: 0, y: 30, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }} transition={{ duration: reduced ? 0 : MOTION_DURATION.reveal, delay: reduced ? 0 : Math.min(i, 6) * 0.04, ease: MOTION_EASE }}>
+            <motion.li key={c.id} layout={!reduced} initial={reduced ? false : { opacity: 0, y: 30, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }} transition={{ duration: reduced ? 0 : MOTION_DURATION.reveal, delay: reduced ? 0 : Math.min(i, 6) * 0.04, ease: MOTION_EASE }} className="min-w-0">
               <TiltCard max={4} className="overflow-hidden rounded-2xl border border-line bg-ink-2 transition-colors hover:border-accent/60">
                 <button onClick={() => setOpen(i)} className="block w-full text-left" aria-label={`View certificate: ${c.title}, ${c.issuer}`}>
                   <div className="relative aspect-[4/3] overflow-hidden bg-document">
-                    <motion.img src={c.thumb} alt="" loading="lazy" decoding="async" initial={reduced ? false : { clipPath: 'inset(0 0 100% 0)' }} whileInView={reduced ? undefined : { clipPath: 'inset(0 0 0% 0)' }} viewport={{ once: true }} transition={{ duration: reduced ? 0 : MOTION_DURATION.reveal, ease: MOTION_EASE }} className="h-full w-full object-contain" />
+                    <motion.div initial={reduced ? false : { clipPath: 'inset(0 0 100% 0)' }} whileInView={reduced ? undefined : { clipPath: 'inset(0 0 0% 0)' }} viewport={{ once: true }} transition={{ duration: reduced ? 0 : MOTION_DURATION.reveal, ease: MOTION_EASE }} className="h-full w-full">
+                      <AssetImage src={c.thumb} alt="" fallbackLabel="Certificate image unavailable" loading="lazy" decoding="async" className="h-full w-full object-contain" />
+                    </motion.div>
                     <span className="absolute left-3 top-3 rounded-full bg-ink/85 px-3 py-1 font-mono text-xs uppercase tracking-[0.12em] text-paper">{c.type}</span>
                   </div>
                   <div className="p-5">

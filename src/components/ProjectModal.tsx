@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import type { Project } from '../data/projects'
 import { IllustrativeVisual } from './IllustrativeVisual'
+import { AssetImage } from './AssetImage'
 import { ArrowIcon, CloseIcon } from './Icons'
 import { lockScroll, unlockScroll } from '../lib/scroll'
 import { useReducedMotion } from '../lib/hooks'
@@ -58,7 +59,7 @@ export function ProjectModal({ project, onClose }: { project: Project; onClose: 
 
         <figure className="overflow-hidden rounded-2xl border border-line bg-ink-2">
           <div className="aspect-[16/10] bg-ink">
-            {project.illustrative || !img ? <IllustrativeVisual /> : <img src={img.src} alt={img.alt} className="h-full w-full object-cover object-top" />}
+            {project.illustrative || !img ? <IllustrativeVisual /> : <AssetImage src={img.src} alt={img.alt} fallbackLabel="Screenshot unavailable" decoding="async" className="h-full w-full object-cover object-top" />}
           </div>
           <figcaption className="flex flex-wrap items-center justify-between gap-3 border-t border-line p-3 pl-5">
             <span className="mono-label">{project.illustrative ? 'Illustrative visual · not a screenshot' : `Screenshot · ${img?.caption}`}</span>

@@ -75,12 +75,12 @@ export function Skills({ scenePalette }: { scenePalette: ScenePalette }) {
   const mobile = useMediaQuery('(max-width: 767px)')
   const [sceneRequested, setSceneRequested] = useState(false)
   const [sceneReady, setSceneReady] = useState(false)
-  const choose = (skill: Skill) => setActive((current) => current?.name === skill.name ? null : skill)
+  const choose = (skill: Skill) => setActive(skill)
   const onSceneReady = useCallback(() => setSceneReady(true), [])
   const onSceneError = useCallback(() => setSceneReady(false), [])
   const requestScene = useCallback(() => {
-    if (!reduced) setSceneRequested(true)
-  }, [reduced])
+    if (!reduced && !mobile) setSceneRequested(true)
+  }, [mobile, reduced])
   const visible = useOnScreen(networkRef, '120px', requestScene)
 
   return (
@@ -88,7 +88,7 @@ export function Skills({ scenePalette }: { scenePalette: ScenePalette }) {
       <SectionHead no="03" label="The Technology Network" title="Skills" kicker="Explore the network or use the readable list. Each skill connects to real projects or certificates where applicable." />
 
       <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)]">
-        <div ref={networkRef} className="relative min-h-[300px] overflow-hidden rounded-3xl border border-line bg-ink-2/50 sm:min-h-[420px]" role="img" aria-label="Rotating 3D network connecting skills to five disciplines">
+        <div ref={networkRef} className="relative min-h-[300px] overflow-hidden rounded-3xl border border-line bg-ink-2/50 sm:min-h-[420px]" role="img" aria-label={mobile ? 'Illustrated network connecting skills to five disciplines' : 'Rotating 3D network connecting skills to five disciplines'}>
           <div aria-hidden className="grid-bg absolute inset-0 opacity-40" />
           <div className="absolute inset-0">
             <div className={`absolute inset-0 scene-fade ${sceneReady && !reduced ? 'opacity-0' : 'opacity-100'}`}>
@@ -126,10 +126,9 @@ export function Skills({ scenePalette }: { scenePalette: ScenePalette }) {
                 <li key={skill.name}>
                   <button
                     onClick={() => choose(skill)}
-                    onMouseEnter={() => setActive(skill)}
                     onFocus={() => setActive(skill)}
                     aria-pressed={active?.name === skill.name}
-                    className={`rounded-full border px-3 py-2 text-sm transition-colors ${active?.name === skill.name ? 'border-accent bg-accent text-button-text' : 'border-line hover:border-accent'}`}
+                    className={`min-h-11 rounded-full border px-3 py-2 text-sm transition-colors ${active?.name === skill.name ? 'border-accent bg-accent text-button-text' : 'border-line hover:border-accent'}`}
                   >{skill.name}</button>
                 </li>
               ))}

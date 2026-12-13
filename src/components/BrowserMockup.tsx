@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { Project } from '../data/projects'
 import { IllustrativeVisual } from './IllustrativeVisual'
+import { AssetImage } from './AssetImage'
 import { useFinePointer, useReducedMotion } from '../lib/hooks'
 
 /** Project screenshot frame with a subtle pointer tilt. */
@@ -31,7 +32,7 @@ export function BrowserMockup({ project, className = '' }: { project: Project; c
           {project.illustrative || !img ? (
             <IllustrativeVisual />
           ) : (
-            <img key={img.src} src={img.src} alt={img.alt} loading="lazy" decoding="async" className="h-full w-full object-cover object-top" />
+            <AssetImage key={img.src} src={img.src} alt={img.alt} fallbackLabel="Screenshot unavailable" loading="lazy" decoding="async" className="h-full w-full object-cover object-top" />
           )}
           <div className="absolute left-3 top-3 rounded-full bg-ink/85 px-3 py-1 font-mono text-xs uppercase tracking-[0.14em] text-paper backdrop-blur">
             {project.illustrative ? 'Illustrative visual · not a screenshot' : `Screenshot · ${img?.caption}`}

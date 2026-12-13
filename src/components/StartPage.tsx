@@ -14,10 +14,17 @@ export function StartPage({ theme, onThemeChange, onDone }: StartPageProps) {
   const speed = useRef(0.004)
   const depth = useRef(0)
   const leaving = useRef(false)
+  const scrollLocked = useRef(false)
   const beginRef = useRef<() => void>(() => {})
   const [isLeaving, setIsLeaving] = useState(false)
   const [gone, setGone] = useState(false)
   const reduced = useReducedMotion()
+
+  const releaseScroll = useCallback(() => {
+    if (!scrollLocked.current) return
+    scrollLocked.current = false
+    unlockScroll()
+  }, [])
 
   const begin = useCallback(() => {
     if (leaving.current) return
@@ -26,21 +33,24 @@ export function StartPage({ theme, onThemeChange, onDone }: StartPageProps) {
     try { sessionStorage.setItem('intro-seen', '1') } catch { /* private mode */ }
 
     if (reduced) {
+      releaseScroll()
       setGone(true)
       onDone()
       return
     }
 
     leaveTimer.current = window.setTimeout(() => {
+      releaseScroll()
       setGone(true)
       onDone()
     }, 900)
-  }, [onDone, reduced])
+  }, [onDone, reduced, releaseScroll])
 
   useEffect(() => { beginRef.current = begin }, [begin])
 
   useEffect(() => {
     lockScroll()
+    scrollLocked.current = true
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') beginRef.current()
     }
@@ -48,9 +58,9 @@ export function StartPage({ theme, onThemeChange, onDone }: StartPageProps) {
     return () => {
       window.removeEventListener('keydown', handleKeyDown)
       if (leaveTimer.current !== null) window.clearTimeout(leaveTimer.current)
-      unlockScroll()
+      releaseScroll()
     }
-  }, [])
+  }, [releaseScroll])
 
   useEffect(() => {
     const element = canvas.current

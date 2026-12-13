@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion'
 import { nav } from '../data/profile'
-import { scrollToId } from '../lib/scroll'
+import { lockScroll, scrollToId, unlockScroll } from '../lib/scroll'
 import { CloseIcon } from './Icons'
 import { useReducedMotion } from '../lib/hooks'
 import { MOTION_DURATION, MOTION_EASE } from '../lib/motion'
@@ -13,6 +13,7 @@ export function Nav({ ready, theme, onThemeChange }: { ready: boolean; theme: 'd
   const reduced = useReducedMotion()
   const toggleRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+  const pendingNavigation = useRef<string | null>(null)
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.3 })
 
@@ -35,7 +36,7 @@ export function Nav({ ready, theme, onThemeChange }: { ready: boolean; theme: 'd
   // Mobile menu: Esc to close, basic focus trap, restore focus
   useEffect(() => {
     if (!open) return
-    document.documentElement.style.overflow = 'hidden'
+    lockScroll()
     const toggle = toggleRef.current
     const links = () => Array.from(menuRef.current?.querySelectorAll<HTMLElement>('button,a') ?? [])
     links()[0]?.focus()
@@ -51,12 +52,19 @@ export function Nav({ ready, theme, onThemeChange }: { ready: boolean; theme: 'd
     window.addEventListener('keydown', onKey)
     return () => {
       window.removeEventListener('keydown', onKey)
-      document.documentElement.style.overflow = ''
+      unlockScroll()
       toggle?.focus()
     }
   }, [open])
 
-  const go = (id: string) => { setOpen(false); setTimeout(() => scrollToId(id), open && !reduced ? 250 : 0) }
+  const go = (id: string) => {
+    if (open) {
+      pendingNavigation.current = id
+      setOpen(false)
+      return
+    }
+    scrollToId(id)
+  }
 
   return (
     <>
@@ -109,7 +117,10 @@ export function Nav({ ready, theme, onThemeChange }: { ready: boolean; theme: 'd
               className="relative z-[130] flex h-11 items-center gap-3 rounded-full border border-line px-4 font-mono text-xs uppercase tracking-[0.14em] xl:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
-              onClick={() => setOpen((v) => !v)}
+              onClick={() => {
+                if (!open) pendingNavigation.current = null
+                setOpen(!open)
+              }}
             >
               {open ? <CloseIcon /> : <span aria-hidden className="grid gap-1"><i className="block h-px w-5 bg-paper" /><i className="block h-px w-3 bg-accent" /></span>}
               {open ? 'Close' : 'Menu'}
@@ -119,7 +130,12 @@ export function Nav({ ready, theme, onThemeChange }: { ready: boolean; theme: 'd
         </nav>
       </motion.header>
 
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={() => {
+        const id = pendingNavigation.current
+        if (!id) return
+        pendingNavigation.current = null
+        scrollToId(id)
+      }}>
         {open && (
           <motion.div
             id="mobile-menu"
@@ -129,7 +145,7 @@ export function Nav({ ready, theme, onThemeChange }: { ready: boolean; theme: 'd
             aria-label="Site menu"
             initial={reduced ? false : { clipPath: 'inset(0 0 100% 0)' }}
             animate={reduced ? { opacity: 1 } : { clipPath: 'inset(0 0 0% 0)' }}
-            exit={reduced ? { opacity: 0 } : { clipPath: 'inset(0 0 100% 0)' }}
+            exit={reduced ? { opacity: 0, pointerEvents: 'none' } : { clipPath: 'inset(0 0 100% 0)', pointerEvents: 'none' }}
             transition={{ duration: reduced ? 0 : MOTION_DURATION.reveal, ease: MOTION_EASE }}
             className="grid-bg fixed inset-0 z-[105] flex flex-col justify-center bg-ink px-6 pt-20"
           >

@@ -4,6 +4,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Scene } from '../components/SceneBoundary'
 import { Lines } from '../components/Reveal'
 import { ArrowIcon } from '../components/Icons'
+import { AssetImage } from '../components/AssetImage'
+import { SocialRail } from '../components/SocialRail'
 import { scrollToId } from '../lib/scroll'
 import { useFinePointer, useMediaQuery, useOnScreen, useReducedMotion } from '../lib/hooks'
 import { sceneState } from '../lib/sceneState'
@@ -24,8 +26,8 @@ export function Hero({ ready, scenePalette }: { ready: boolean; scenePalette: Sc
   const [sceneReady, setSceneReady] = useState(false)
   const [portraitReady, setPortraitReady] = useState(false)
   const requestScene = useCallback(() => {
-    if (!reduced) setSceneRequested(true)
-  }, [reduced])
+    if (!reduced && !mobile) setSceneRequested(true)
+  }, [mobile, reduced])
   const visible = useOnScreen(scene, '0px', requestScene)
   const onSceneReady = useCallback(() => setSceneReady(true), [])
   const onSceneError = useCallback(() => setSceneReady(false), [])
@@ -57,10 +59,10 @@ export function Hero({ ready, scenePalette }: { ready: boolean; scenePalette: Sc
     <section id="home" ref={root} aria-label="Introduction" className="relative min-h-[145svh] md:min-h-[155svh]">
       <div className="sticky top-0 min-h-[100svh] overflow-hidden">
         <div aria-hidden className="grid-bg hero-grid-mask absolute inset-0 opacity-70" />
-        <div className="site-container relative grid min-h-[100svh] items-center gap-3 pb-8 pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:py-24">
+        <div className="site-container relative grid min-h-[100svh] items-center gap-3 pb-8 pt-20 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)_4rem] lg:gap-8 lg:py-24">
           <div className="relative z-10 mx-auto w-full max-w-2xl lg:mx-0">
             <div className="mb-6 flex items-center gap-4">
-              <img
+              <AssetImage
                 src="/images/portrait-cutout.webp"
                 alt="Anuj Singh"
                 width="1254"
@@ -70,6 +72,7 @@ export function Hero({ ready, scenePalette }: { ready: boolean; scenePalette: Sc
                 fetchPriority="high"
                 onLoad={() => setPortraitReady(true)}
                 onError={() => setPortraitReady(true)}
+                fallbackLabel=""
                 className={`h-14 w-14 rounded-full border border-line bg-ink-2 object-cover object-[50%_25%] scene-fade sm:h-16 sm:w-16 ${portraitReady ? 'opacity-100' : 'opacity-0'}`}
               />
               <div>
@@ -128,6 +131,7 @@ export function Hero({ ready, scenePalette }: { ready: boolean; scenePalette: Sc
               )}
             </div>
           </div>
+          <SocialRail />
         </div>
 
         <div aria-hidden className="absolute bottom-5 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 md:flex">

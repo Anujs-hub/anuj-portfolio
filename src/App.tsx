@@ -12,7 +12,7 @@ import { Resume } from './sections/Resume'
 import { Contact } from './sections/Contact'
 import { Footer } from './sections/Footer'
 import { startSmoothScroll, ScrollTrigger } from './lib/scroll'
-import { useReducedMotion } from './lib/hooks'
+import { useMediaQuery, useReducedMotion } from './lib/hooks'
 import { readScenePalette, type ScenePalette } from './lib/theme'
 
 function introAlreadySeen() {
@@ -21,6 +21,7 @@ function introAlreadySeen() {
 
 export default function App() {
   const reduced = useReducedMotion()
+  const desktopPointer = useMediaQuery('(min-width: 768px) and (hover: hover) and (pointer: fine)')
   const [showIntro] = useState(() => !introAlreadySeen())
   const [ready, setReady] = useState(!showIntro)
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
@@ -46,9 +47,9 @@ export default function App() {
   }, [theme])
 
   useEffect(() => {
-    if (reduced) return
+    if (reduced || !desktopPointer) return
     return startSmoothScroll()
-  }, [reduced])
+  }, [desktopPointer, reduced])
 
   // Refresh trigger positions once images / fonts have settled
   useEffect(() => {

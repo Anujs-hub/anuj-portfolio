@@ -5,6 +5,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 gsap.registerPlugin(ScrollTrigger)
 
 let lenis: Lenis | null = null
+let lockCount = 0
+let previousOverflow = ''
 
 export function startSmoothScroll(): () => void {
   lenis = new Lenis({ duration: 1.15, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true })
@@ -22,12 +24,19 @@ export function startSmoothScroll(): () => void {
 }
 
 export const lockScroll = () => {
+  lockCount += 1
+  if (lockCount > 1) return
+  previousOverflow = document.documentElement.style.overflow
   lenis?.stop()
   document.documentElement.style.overflow = 'hidden'
 }
 export const unlockScroll = () => {
+  if (lockCount === 0) return
+  lockCount -= 1
+  if (lockCount > 0) return
   lenis?.start()
-  document.documentElement.style.overflow = ''
+  document.documentElement.style.overflow = previousOverflow
+  previousOverflow = ''
 }
 
 export function scrollToId(id: string, instant = false) {

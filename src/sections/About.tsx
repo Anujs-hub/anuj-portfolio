@@ -1,4 +1,5 @@
 import { Section, SectionHead } from '../components/Section'
+import { AssetImage } from '../components/AssetImage'
 import { FadeUp } from '../components/Reveal'
 import { Counter } from '../components/Counter'
 import { stats } from '../data/profile'
@@ -28,9 +29,10 @@ export function About({ theme }: { theme: 'dark' | 'light' }) {
         <div className="relative mx-auto w-full max-w-md lg:sticky lg:top-28">
           <div className={`relative aspect-[4/5] overflow-hidden rounded-t-[999px] ${theme === 'light' ? 'border-0 bg-transparent' : 'border border-line bg-ink-2'}`}>
             <div aria-hidden className="absolute inset-0" style={{ background: 'radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 62%)' }} />
-            <img
+            <AssetImage
               src={theme === 'light' ? '/images/portrait-light-cutout.webp' : '/images/portrait-cutout.webp'} width={theme === 'light' ? 768 : 1254} height={theme === 'light' ? 768 : 1254} loading="lazy" decoding="async"
               alt={`Anuj Singh wearing a ${theme === 'light' ? 'navy' : 'black'} shirt and glasses`}
+              fallbackLabel="Portrait unavailable"
               className={`absolute inset-0 h-full w-full max-w-none object-cover ${theme === 'light' ? 'object-[50%_24%]' : 'object-[50%_28%]'}`}
             />
           </div>
