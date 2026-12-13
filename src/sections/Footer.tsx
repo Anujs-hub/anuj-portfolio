@@ -4,7 +4,7 @@ import { ArrowIcon } from '../components/Icons'
 
 export function Footer() {
   return (
-    <footer className="relative overflow-hidden border-t border-line pt-16">
+    <footer className="section-tone relative overflow-hidden border-t border-line pt-16">
       <div className="site-container grid gap-10 md:grid-cols-[1fr_auto_auto]">
         <p className="max-w-sm text-paper/70">Think in systems. Build beyond limits.<br /><span className="mono-label normal-case tracking-normal">Software developer · {profile.location}</span></p>
         <nav aria-label="Footer" className="grid grid-cols-2 gap-x-10 gap-y-2 font-mono text-xs uppercase tracking-[0.12em]">

@@ -14,7 +14,7 @@ export function Journey() {
   const draw = useSpring(scrollYProgress, { stiffness: 90, damping: 24 })
 
   return (
-    <Section id="journey" label="Journey">
+    <Section id="journey" label="Journey" className="section-tone">
       <SectionHead no="06" label="Education & Achievements" title="Journey" kicker="Only dated, document-backed milestones appear here. The timeline draws itself as you scroll." />
       <ol ref={ref} className="relative mx-auto max-w-5xl">
         <span aria-hidden className="absolute bottom-0 left-4 top-0 w-px bg-line md:left-1/2" />

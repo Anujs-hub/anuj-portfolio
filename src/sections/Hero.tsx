@@ -26,8 +26,8 @@ export function Hero({ ready, scenePalette }: { ready: boolean; scenePalette: Sc
   const [sceneReady, setSceneReady] = useState(false)
   const [portraitReady, setPortraitReady] = useState(false)
   const requestScene = useCallback(() => {
-    if (!reduced && !mobile) setSceneRequested(true)
-  }, [mobile, reduced])
+    if (!reduced) setSceneRequested(true)
+  }, [reduced])
   const visible = useOnScreen(scene, '0px', requestScene)
   const onSceneReady = useCallback(() => setSceneReady(true), [])
   const onSceneError = useCallback(() => setSceneReady(false), [])

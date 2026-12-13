@@ -127,6 +127,28 @@ button { cursor: pointer; font: inherit; }
 }
 .section-grid > * { grid-column: 1 / -1; }
 .section-space { padding-block: var(--section-space); }
+.section-tone { isolation: isolate; }
+.section-tone::before {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  border-block: 1px solid color-mix(in srgb, var(--accent) 12%, var(--line));
+  background:
+    radial-gradient(ellipse at 18% 8%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 54%),
+    linear-gradient(115deg,
+      color-mix(in srgb, var(--surface) 88%, var(--background)),
+      color-mix(in srgb, var(--surface) 48%, var(--background)) 56%,
+      color-mix(in srgb, var(--surface) 78%, var(--background)));
+  content: "";
+  pointer-events: none;
+}
+html[data-theme="light"] .section-tone::before {
+  border-color: var(--line);
+  background: var(--surface);
+}
 .hero-grid-mask { mask-image: radial-gradient(ellipse at 68% 45%, var(--mask-solid) 12%, transparent 75%); }
 .about-grid-mask { mask-image: linear-gradient(to bottom, transparent, var(--mask-solid) 20%, var(--mask-solid) 80%, transparent); }
 .contact-grid-mask { mask-image: radial-gradient(ellipse at 70% 40%, var(--mask-solid) 0%, transparent 70%); }

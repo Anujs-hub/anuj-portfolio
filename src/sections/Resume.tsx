@@ -77,7 +77,7 @@ export function Resume() {
   }, [closePreview, previewOpen])
 
   return (
-    <Section id="resume" label="Resume">
+    <Section id="resume" label="Resume" className="section-tone">
       <SectionHead no="08" label="Professional Profile" title="Résumé" />
       <div className="grid items-center gap-14 lg:grid-cols-[0.9fr_1.1fr]">
         <div>

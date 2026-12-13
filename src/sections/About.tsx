@@ -21,7 +21,7 @@ const pillars = [
 export function About({ theme }: { theme: 'dark' | 'light' }) {
   const reduced = useReducedMotion()
   return (
-    <Section id="about" label="About">
+    <Section id="about" label="About" className="section-tone">
       <div aria-hidden className="grid-bg about-grid-mask absolute inset-0 -z-10 opacity-60" />
       <SectionHead no="02" label="The Mind" title="About" />
 
